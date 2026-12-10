@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1026" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Peter太空單字" />
+  <title>Peter 爸爸的星際單字大冒險｜英文對應國字小遊戲</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- HOME SCREEN -->
+    <section id="screen-home" class="screen is-active" aria-label="遊戲總部">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-home-level" class="pill-btn is-highlight" type="button">
+            <span>📚</span>
+            <span id="home-level-summary">小二基礎</span>
+          </button>
+        </div>
+        <div class="topbar-right">
+          <div class="pill-btn is-gold" aria-label="星塵幣">
+            <span>⭐</span>
+            <span id="home-coins">30</span>
+          </div>
+          <button id="btn-toggle-sound" class="icon-btn" type="button" title="音效開關" aria-label="音效開關">🔊</button>
+          <button id="btn-toggle-voice" class="icon-btn" type="button" title="英文發音開關" aria-label="英文發音開關">🗣️</button>
+          <button id="btn-open-vocab-top" class="icon-btn" type="button" title="字庫與設定" aria-label="字庫與設定">⚙️</button>
+        </div>
+      </header>
+
+      <section class="card-panel hero-card">
+        <div class="hero-text">
+          <div class="hero-kicker">🚀 Peter Dad's Star Adventure・英文 ↔ 國字</div>
+          <h1 class="hero-title">Peter 爸爸的星際單字大冒險</h1>
+          <p class="hero-subtitle">和 Peter 爸爸一起點亮銀河星座、拼字母修飛船，從小二玩到高中！</p>
+          <div class="hero-stats">
+            <span class="stat-chip">🌟 已掌握 <strong id="stat-mastered">0</strong> 字</span>
+            <span class="stat-chip">✨ 已點亮 <strong id="stat-constellations">0</strong>/8 星座</span>
+            <span class="stat-chip">🎯 目前題庫 <strong id="stat-pool-count">56</strong> 字</span>
+          </div>
+        </div>
+        <div class="hero-mascot">
+          <div id="hero-rocket-svg" class="hero-rocket-wrap"></div>
+          <div id="hero-buddy-badge" class="hero-buddy-badge">👨‍🚀 Peter 爸爸艦長</div>
+        </div>
+      </section>
+
+      <button id="btn-dad-greeting" class="card-panel peter-greeting-bar" type="button" aria-label="Peter 爸爸打氣語錄">
+        <img src="./assets/peter-dad-avatar.png" class="dad-avatar-sm" alt="Peter 爸爸頭像" onerror="this.style.display='none'" />
+        <div class="peter-greeting-body">
+          <span class="peter-greeting-label">👨‍🚀 Peter 爸爸艦長廣播（點我換一句）</span>
+          <span id="dad-greeting-text" class="peter-greeting-text">寶貝準備好起飛了嗎？今天和 Peter 爸爸一起點亮新星座吧！</span>
+        </div>
+      </button>
+
+      <div class="mode-grid">
+        <button id="btn-start-constellation" class="mode-card mode-card--constellation" type="button">
+          <div class="mode-card-head">
+            <span class="mode-icon">✨</span>
+            <span class="mode-tag">方案 C・配對連星</span>
+          </div>
+          <h2 class="mode-title">銀河星座尋寶隊</h2>
+          <p class="mode-desc">翻開或配對「英文單字 ↔ 國字」，點亮可愛的太空貓與火箭恐龍星座！</p>
+          <span class="mode-cta">立即出發配對 ➔</span>
+        </button>
+
+        <button id="btn-start-rocket" class="mode-card mode-card--rocket" type="button">
+          <div class="mode-card-head">
+            <span class="mode-icon">🚀</span>
+            <span class="mode-tag">方案 A 關卡 2・拼字修船</span>
+          </div>
+          <h2 class="mode-title">字母積木修飛船</h2>
+          <p class="mode-desc">看國字、聽英文發音，點擊或拖曳字母積木進引擎槽，集滿能量升空！</p>
+          <span class="mode-cta">開始修復飛船 ➔</span>
+        </button>
+      </div>
+
+      <nav class="dock-grid" aria-label="功能選單">
+        <button id="btn-nav-vocab" class="dock-btn" type="button">
+          <span class="dock-btn-icon">🗂️</span>
+          <span>字庫與設定</span>
+        </button>
+        <button id="btn-nav-dex" class="dock-btn" type="button">
+          <span class="dock-btn-icon">📖</span>
+          <span>單字圖鑑</span>
+        </button>
+        <button id="btn-nav-base" class="dock-btn" type="button">
+          <span class="dock-btn-icon">🛸</span>
+          <span>太空基地</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- MODE 1: CONSTELLATION MATCHING -->
+    <section id="screen-constellation" class="screen" aria-label="銀河星座尋寶隊">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="pill-btn btn-back-home" type="button">🏠 總部</button>
+          <button id="btn-const-level" class="pill-btn" type="button">📚 <span id="const-level-label">小二基礎</span></button>
+        </div>
+        <div class="topbar-right">
+          <div class="pill-btn is-gold">⭐ <span class="js-coins-display">30</span></div>
+        </div>
+      </header>
+
+      <div class="card-panel constellation-stage">
+        <div class="constellation-header">
+          <div class="constellation-name">
+            <span id="const-emoji">🐱</span>
+            <span id="const-name">太空貓座</span>
+          </div>
+          <span id="const-progress-text" class="constellation-progress-badge">已點亮 0 / 4 顆星</span>
+        </div>
+        <div id="constellation-svg-wrap" class="constellation-svg-wrap"></div>
+        <div id="const-peek-banner" class="peek-banner" style="display:none;"></div>
+        <div id="const-dad-cheer" class="dad-cheer-strip" style="display:none;">
+          <img src="./assets/peter-dad-avatar.png" class="dad-avatar-xs" alt="Peter 爸爸" onerror="this.style.display='none'" />
+          <span id="const-dad-cheer-text"></span>
+        </div>
+      </div>
+
+      <div class="constellation-controls">
+        <div class="segmented" role="group" aria-label="配對模式">
+          <button id="btn-mode-memory" type="button">記憶翻牌</button>
+          <button id="btn-mode-open" type="button">明牌直連</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-const-hint" class="pill-btn" type="button">👀 偷看提示</button>
+          <button id="btn-const-restart" class="pill-btn" type="button">🔄 換一組</button>
+        </div>
+      </div>
+
+      <div id="constellation-grid" class="cards-grid cols-4"></div>
+    </section>
+
+    <!-- MODE 2: ROCKET SPELLING -->
+    <section id="screen-rocket" class="screen" aria-label="字母積木修飛船">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="pill-btn btn-back-home" type="button">🏠 總部</button>
+          <button id="btn-rocket-level" class="pill-btn" type="button">📚 <span id="rocket-level-label">小二基礎</span></button>
+        </div>
+        <div class="topbar-right">
+          <div class="pill-btn is-gold">⭐ <span class="js-coins-display">30</span></div>
+        </div>
+      </header>
+
+      <div class="card-panel rocket-mission-panel">
+        <div id="rocket-visual-box" class="rocket-visual-box"></div>
+        <div class="mission-meter">
+          <div class="mission-meter-top">
+            <span>⚡ 飛船引擎修復進度</span>
+            <span id="rocket-progress-text">0 / 5 題</span>
+          </div>
+          <div class="energy-track">
+            <div id="rocket-energy-fill" class="energy-fill"></div>
+          </div>
+          <div id="rocket-mission-dots" class="mission-dots"></div>
+        </div>
+      </div>
+
+      <div class="card-panel prompt-card">
+        <div class="prompt-meta">
+          <span id="spell-word-level" class="level-badge">小二基礎</span>
+          <span id="spell-word-cat" class="level-badge">食物</span>
+        </div>
+        <div class="prompt-main">
+          <span id="spell-emoji" class="prompt-emoji">🍎</span>
+          <span id="spell-zh" class="prompt-zh">蘋果</span>
+        </div>
+        <div class="prompt-audio-row">
+          <button id="btn-spell-speak" class="pill-btn is-highlight" type="button">🔊 聽英文發音</button>
+          <button id="btn-spell-slow" class="pill-btn" type="button">🐢 慢速唸一遍</button>
+        </div>
+        <div id="spell-feedback" class="feedback-banner" style="display:none;"></div>
+      </div>
+
+      <div id="spelling-area" class="card-panel spelling-area">
+        <div id="spell-slots" class="slots-row" aria-label="拼字引擎槽"></div>
+        <div id="spell-tiles" class="tiles-tray" aria-label="字母積木區"></div>
+        <div class="spell-actions">
+          <button id="btn-spell-hint" class="secondary-btn" type="button">💡 提示下一個字母</button>
+          <button id="btn-spell-clear" class="secondary-btn" type="button">🔄 清空重排</button>
+          <button id="btn-spell-skip" class="secondary-btn" type="button">⏭️ 換一題</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOCAB MANAGER & SETTINGS -->
+    <section id="screen-vocab" class="screen" aria-label="字庫與設定">
+      <header class="topbar">
+        <button class="pill-btn btn-back-home" type="button">🏠 返回總部</button>
+        <div class="pill-btn is-gold">⭐ <span class="js-coins-display">30</span></div>
+      </header>
+
+      <div class="card-panel section-card">
+        <h2 class="section-title">📚 選擇年級與字庫範圍（可複選）</h2>
+        <p class="section-desc">目前共有 <strong id="vocab-active-count">56</strong> 個不重複單字可供遊玩，可隨時加入 3～6 年級、國中、高中或自訂單字！</p>
+        <div id="level-chips" class="chips-wrap"></div>
+        <div id="mistake-chip-wrap" class="chips-wrap"></div>
+      </div>
+
+      <div class="card-panel section-card">
+        <h2 class="section-title">🏷️ 單字主題篩選</h2>
+        <div id="category-chips" class="chips-wrap"></div>
+      </div>
+
+      <div class="card-panel section-card">
+        <h2 class="section-title">🎮 遊戲與護眼設定</h2>
+        <div class="settings-row">
+          <div class="settings-label">顯示圖案小提示（Emoji）<span class="settings-sub">小二推薦開啟；高年級可關閉純考中英對照</span></div>
+          <div class="segmented" id="set-emoji-hint">
+            <button data-val="true" type="button">開啟</button>
+            <button data-val="false" type="button">關閉</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-label">英文語音速度<span class="settings-sub">調整朗讀快慢方便跟讀</span></div>
+          <div class="segmented" id="set-speech-rate">
+            <button data-val="0.7" type="button">慢速</button>
+            <button data-val="0.85" type="button">適中</button>
+            <button data-val="1.0" type="button">標準</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-label">星座配對數量<span class="settings-sub">每輪要點亮的星星配對數</span></div>
+          <div class="segmented" id="set-pair-count">
+            <button data-val="4" type="button">4對(8張)</button>
+            <button data-val="6" type="button">6對(12張)</button>
+            <button data-val="8" type="button">8對(16張)</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-label">修飛船干擾字母<span class="settings-sub">增加拼字挑戰度</span></div>
+          <div class="segmented" id="set-spell-decoys">
+            <button data-val="0" type="button">無干擾</button>
+            <button data-val="2" type="button">+2干擾字母</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-label">護眼休息提醒<span class="settings-sub">完成幾局後提醒看遠方休息</span></div>
+          <div class="segmented" id="set-rest-interval">
+            <button data-val="3" type="button">每3局</button>
+            <button data-val="5" type="button">每5局</button>
+            <button data-val="0" type="button">關閉</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-panel section-card">
+        <h2 class="section-title">✏️ 自訂字庫（新增學校每週單字）</h2>
+        <form id="custom-word-form" class="form-grid">
+          <input id="input-custom-en" class="input-box" type="text" placeholder="英文單字 (如 planet)" autocomplete="off" />
+          <input id="input-custom-zh" class="input-box" type="text" placeholder="國字中文 (如 行星)" autocomplete="off" />
+          <input id="input-custom-emoji" class="input-box" type="text" placeholder="圖示 (選填)" maxlength="4" />
+          <button class="primary-btn" type="submit">＋ 新增</button>
+        </form>
+
+        <details>
+          <summary style="cursor:pointer;font-weight:700;color:#7dd3fc;">📋 批次貼上匯入／匯出 JSON 備份</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+            <textarea id="input-bulk-words" class="textarea-box" placeholder="每行一個單字，用逗號或空白分隔，例如：&#10;butterfly, 蝴蝶&#10;library, 圖書館&#10;telescope 望遠鏡"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btn-bulk-import" class="secondary-btn" type="button">📥 批次匯入清單</button>
+              <button id="btn-export-json" class="secondary-btn" type="button">📤 匯出 JSON</button>
+              <label class="secondary-btn" style="display:inline-flex;align-items:center;cursor:pointer;">
+                📂 匯入 JSON 檔
+                <input id="input-import-json" type="file" accept=".json,application/json" style="display:none;" />
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <div id="custom-words-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <div class="card-panel section-card">
+        <h2 class="section-title">🎁 Peter 爸爸獎勵設定（家長區）</h2>
+        <p class="section-desc">可自訂小朋友用 ⭐ 星塵幣兌換的現實獎勵券內容與所需點數！</p>
+        <form id="custom-reward-form" class="form-grid">
+          <input id="input-reward-title" class="input-box" type="text" placeholder="獎勵名稱 (如 看一場電影)" autocomplete="off" />
+          <input id="input-reward-cost" class="input-box" type="number" min="10" max="9999" placeholder="所需 ⭐ 幣 (如 100)" />
+          <input id="input-reward-emoji" class="input-box" type="text" placeholder="圖示 (選填)" maxlength="4" />
+          <button class="primary-btn" type="submit">＋ 新增獎勵</button>
+        </form>
+        <div id="manage-rewards-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- WORD DEX -->
+    <section id="screen-dex" class="screen" aria-label="單字圖鑑">
+      <header class="topbar">
+        <button class="pill-btn btn-back-home" type="button">🏠 返回總部</button>
+        <div class="pill-btn is-gold">⭐ <span class="js-coins-display">30</span></div>
+      </header>
+
+      <div class="card-panel section-card">
+        <h2 class="section-title">📖 星際單字圖鑑（點卡片可聽發音）</h2>
+        <div id="dex-filter-chips" class="chips-wrap"></div>
+        <input id="dex-search" class="input-box" type="search" placeholder="🔍 搜尋英文或國字..." />
+        <div id="dex-summary" class="section-desc"></div>
+        <div id="dex-grid" class="word-list"></div>
+        <div id="dex-more-wrap" class="dex-more-wrap"></div>
+      </div>
+    </section>
+
+    <!-- SPACE BASE -->
+    <section id="screen-base" class="screen" aria-label="太空基地">
+      <header class="topbar">
+        <button class="pill-btn btn-back-home" type="button">🏠 返回總部</button>
+        <div class="pill-btn is-gold">⭐ <span class="js-coins-display">30</span></div>
+      </header>
+
+      <div class="card-panel section-card">
+        <h2 class="section-title">🎟️ Peter 爸爸獎勵兌換券</h2>
+        <p class="section-desc">認真背單字賺取 ⭐ 星塵幣，就能兌換 Peter 爸爸準備的真實小獎勵喔！</p>
+        <div id="rewards-shop-grid" class="shop-grid"></div>
+        <div id="redeemed-coupons-section" style="display:none;flex-direction:column;gap:8px;margin-top:6px;">
+          <h3 class="section-title" style="font-size:0.98rem;">🎫 我的已兌換獎勵券</h3>
+          <div id="redeemed-coupons-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+
+      <div class="card-panel section-card">
+        <h2 class="section-title">🚀 我的火箭機庫</h2>
+        <p class="section-desc">玩星座配對與拼字修飛船就能賺取 ⭐ 星塵幣，解鎖更多帥氣火箭！</p>
+        <div id="rockets-shop-grid" class="shop-grid"></div>
+      </div>
+
+      <div class="card-panel section-card">
+        <h2 class="section-title">👨‍🚀 星際小夥伴</h2>
+        <div id="buddies-shop-grid" class="shop-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- WIN MODAL -->
+  <div id="win-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card">
+      <div id="win-hero-visual" style="font-size:2.8rem;">✨</div>
+      <h2 id="win-title" class="modal-title">太棒了！星座點亮完成！</h2>
+      <div class="win-dad-row">
+        <img src="./assets/peter-dad-avatar.png" class="dad-avatar-sm" alt="Peter 爸爸" onerror="this.style.display='none'" />
+        <span id="win-dad-quote" class="win-dad-quote"></span>
+      </div>
+      <p id="win-subtitle" class="section-desc"></p>
+      <div id="win-constellation-preview" class="constellation-svg-wrap"></div>
+      <div id="win-reward-pill" class="pill-btn is-gold" style="align-self:center;">⭐ +20 星塵幣</div>
+      <div class="modal-actions">
+        <button id="btn-win-next" class="primary-btn" type="button">✨ 再玩一局！</button>
+        <button id="btn-win-switch" class="secondary-btn" type="button">🚀 換玩另一種模式</button>
+        <button id="btn-win-home" class="secondary-btn" type="button">🏠 回到總部</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EYE REST MODAL -->
+  <div id="rest-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rest-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:center;">
+        <img src="./assets/peter-dad-avatar.png" class="dad-avatar-lg" alt="Peter 爸爸" onerror="this.style.display='none'" />
+      </div>
+      <h2 id="rest-title" class="modal-title">👨‍🚀 Peter 爸爸的護眼叮嚀！</h2>
+      <p class="section-desc">你剛剛超級認真的！飛船引擎需要散熱，現在請跟著 Peter 爸爸一起看看 6 公尺外的遠方 20 秒、喝口水再繼續冒險吧！</p>
+      <div id="rest-countdown" class="pill-btn is-highlight" style="align-self:center;font-size:1.1rem;">⏳ 建議休息 20 秒</div>
+      <div class="modal-actions">
+        <button id="btn-rest-done" class="primary-btn" type="button">✨ 我休息好了，繼續和爸爸探索！</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/vocab-data.js"></script>
+  <script src="./js/vocab-elem.js"></script>
+  <script src="./js/vocab-jh7.js"></script>
+  <script src="./js/vocab-jh8.js"></script>
+  <script src="./js/vocab-jh9.js"></script>
+  <script src="./js/vocab-sh.js"></script>
+  <script src="./js/constellations.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

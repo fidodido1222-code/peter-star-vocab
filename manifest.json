@@ -1,0 +1,18 @@
+{
+  "name": "Peter 爸爸的星際單字大冒險",
+  "short_name": "Peter太空單字",
+  "description": "Peter 爸爸為寶貝打造的太空主題英文對應國字闖關遊戲，支援國小至高中 2,352 字庫與專屬獎勵兌換券。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1026",
+  "theme_color": "#0B1026",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
